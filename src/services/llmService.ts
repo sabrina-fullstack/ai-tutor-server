@@ -8,6 +8,15 @@ const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY as string,
 });
 
+export async function askLLM(message: string): Promise<string> {
+  const response = await ai.models.generateContent({
+    model: "gemini-3.6-flash",
+    contents: message,
+  });
+
+  return response.text as string;
+}
+
 export async function extractTask(message: string): Promise<NewTask> {
   const today = new Date().toISOString().split("T")[0];
 
