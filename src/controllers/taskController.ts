@@ -22,20 +22,24 @@ export async function createAITask(req: AuthRequest, res: Response) {
     const taskData = await extractTask(message);
 
     const tasks = await sql`
-      INSERT INTO tasks (
-        title,
-        priority,
-        category,
-        user_id
-      )
-      VALUES (
-        ${taskData.title},
-        ${taskData.priority},
-        ${taskData.category},
-        ${req.user.userId}
-      )
-      RETURNING *
-    `;
+  INSERT INTO tasks (
+    title,
+    priority,
+    category,
+    due_date,
+    estimated_minutes,
+    user_id
+  )
+  VALUES (
+    ${taskData.title},
+    ${taskData.priority},
+    ${taskData.category},
+    ${taskData.dueDate},
+    ${taskData.estimatedMinutes},
+    ${req.user.userId}
+  )
+  RETURNING *
+`;
 
     res.status(201).json(tasks[0]);
   } catch (error) {
@@ -79,7 +83,8 @@ export async function updateTask(req: AuthRequest, res: Response) {
     }
 
     const { id } = req.params;
-    const { title, priority, category, completed } = req.body;
+    const { title, priority, category, completed, dueDate, estimatedMinutes } =
+      req.body;
 
     const existing = await sql`
       SELECT * FROM tasks WHERE task_id = ${id}
@@ -103,7 +108,9 @@ export async function updateTask(req: AuthRequest, res: Response) {
         title = COALESCE(${title}, title),
         priority = COALESCE(${priority}, priority),
         category = COALESCE(${category}, category),
-        completed = COALESCE(${completed}, completed)
+        completed = COALESCE(${completed}, completed),
+        due_date = COALESCE(${dueDate}, due_date),
+        estimated_minutes = COALESCE(${estimatedMinutes}, estimated_minutes)        
       WHERE task_id = ${id}
       RETURNING *
     `;

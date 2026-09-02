@@ -74,9 +74,13 @@ export async function extractTask(message: string): Promise<NewTask> {
             type: Type.STRING,
             nullable: true,
           },
+
+          estimatedMinutes: {
+            type: Type.NUMBER,
+          },
         },
 
-        required: ["title", "priority", "category"],
+        required: ["title", "priority", "category", "estimatedMinutes"],
       },
     },
   });

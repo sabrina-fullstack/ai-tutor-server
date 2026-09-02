@@ -11,4 +11,5 @@ export type NewTask = {
   priority: "low" | "medium" | "high";
   category: string;
   dueDate: string | null;
+  estimatedMinutes: number;
 };
